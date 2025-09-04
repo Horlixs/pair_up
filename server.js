@@ -9,7 +9,6 @@ const app = express();
 // =========================
 // Middleware
 // =========================
-import cors from "cors";
 
 // =========================
 // CORS middleware
