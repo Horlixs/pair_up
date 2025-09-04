@@ -9,11 +9,32 @@ const app = express();
 // =========================
 // Middleware
 // =========================
+import cors from "cors";
+
+// =========================
+// CORS middleware
+// =========================
+const allowedOrigins = [
+  "https://pair-up-one.vercel.app", // production frontend
+  "http://localhost:3000",           // dev frontend port
+  "http://localhost:3001"            // dev frontend alternate port
+];
+
 app.use(cors({
-  origin: "https://pair-up-one.vercel.app", // ✅ Only allow your frontend
+  origin: function(origin, callback) {
+    // allow requests with no origin (like Postman)
+    if (!origin) return callback(null, true);
+
+    if (allowedOrigins.includes(origin)) {
+      callback(null, true);
+    } else {
+      callback(new Error("CORS policy does not allow access from this origin"), false);
+    }
+  },
   methods: ["GET", "POST"],
   credentials: true
 }));
+
 app.use(express.json());
 
 // =========================
@@ -25,16 +46,13 @@ const MONGO_URI = process.env.MONGO_URI;
 // =========================
 // Connect to MongoDB
 // =========================
-mongoose.connect(MONGO_URI, {
-  dbName: "myAppDB",
-  useNewUrlParser: true,
-  useUnifiedTopology: true
-})
-.then(() => console.log("✅ MongoDB connected"))
-.catch((err) => {
-  console.error("❌ MongoDB connection error:", err.message);
-  process.exit(1);
-});
+mongoose.connect(MONGO_URI)
+  .then(() => console.log("✅ MongoDB connected"))
+  .catch((err) => {
+    console.error("❌ MongoDB connection error:", err.message);
+    process.exit(1);
+  });
+
 
 // =========================
 // Schema & Model
